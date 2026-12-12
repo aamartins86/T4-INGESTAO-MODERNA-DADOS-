@@ -18,6 +18,16 @@ venv/
 .idea/
 .vscode/
 
+# Acompanhamento local, specs e instruções de agentes de IA
+.local/
+.ai/
+.agents/
+.codex/
+AGENTS.md
+**/AGENTS.md
+specs/
+*.local.md
+
 # Sistema operacional
 .DS_Store
 Thumbs.db

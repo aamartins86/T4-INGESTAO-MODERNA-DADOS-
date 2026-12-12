@@ -4,9 +4,6 @@ Projeto final da disciplina de Ingestão Moderna de Dados. A solução ingere as
 coleções do MongoDB Atlas para a camada Bronze de um lakehouse em Delta Lake,
 usando um único pipeline parametrizado.
 
-> Status atual: **Fase 1 — fundação do projeto concluída**. A implementação da
-> engine de ingestão é a próxima etapa.
-
 ## Arquitetura proposta
 
 ```mermaid
@@ -50,11 +47,6 @@ Detalhes e decisões: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
   inválido é enviado à quarentena com o motivo, nunca descartado silenciosamente.
 - **Segurança:** a URI do Atlas é obtida exclusivamente de um Databricks Secret
   Scope criado pelo notebook dedicado.
-
-## Etapas do projeto
-
-O plano completo e os critérios de aceite estão em
-[`docs/PLANO_PROJETO.md`](docs/PLANO_PROJETO.md).
 
 ## Configuração
 

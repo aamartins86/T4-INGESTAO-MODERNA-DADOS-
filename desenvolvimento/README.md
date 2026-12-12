@@ -27,7 +27,7 @@ Detalhes e decisões: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 ├── docs/                   # arquitetura, decisões e evidências
 ├── jobs/                   # pontos de entrada dos Jobs Databricks
 ├── notebooks/              # setup de secrets, execução e evidências
-├── src/ingestion/          # extract, load, control e qualidade
+├── src/ingestao/           # extração, carga, controle e qualidade
 ├── tests/                  # testes unitários
 ├── CONTRIBUICOES.md
 └── README.md

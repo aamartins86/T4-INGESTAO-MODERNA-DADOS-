@@ -1,26 +1,26 @@
-project:
-  name: sample_mflix_modern_ingestion
-  source_system: mongodb_atlas
-  database: sample_mflix
+projeto:
+  nome: ingestao_moderna_sample_mflix
+  sistema_origem: mongodb_atlas
+  banco_dados: sample_mflix
 
 databricks:
-  catalog: workspace
-  bronze_schema: bronze
-  quarantine_schema: quarantine
-  bronze_base_path: dbfs:/tmp/sample_mflix/bronze
-  checkpoint_base_path: dbfs:/tmp/sample_mflix/checkpoints
+  catalogo: workspace
+  esquema_bronze: bronze
+  esquema_quarentena: quarantine
+  caminho_base_bronze: dbfs:/tmp/sample_mflix/bronze
+  caminho_base_checkpoint: dbfs:/tmp/sample_mflix/checkpoints
 
-secrets:
-  scope: sample-mflix
-  mongodb_uri_key: mongodb-uri
+segredos:
+  escopo: sample-mflix
+  chave_uri_mongodb: mongodb-uri
 
-ingestion:
-  default_batch_size: 1000
-  retry_attempts: 3
-  retry_initial_delay_seconds: 2
-  reconciliation_tolerance_percent: 0.0
-  source_path: mongodb_atlas
+ingestao:
+  tamanho_lote_padrao: 1000
+  tentativas: 3
+  atraso_inicial_segundos: 2
+  tolerancia_reconciliacao_percentual: 0.0
+  caminho_origem: mongodb_atlas
 
-control:
-  table: workspace.bronze.control_ingestion_log
-  quarantine_table: workspace.quarantine.invalid_documents
+controle:
+  tabela: workspace.bronze.control_ingestion_log
+  tabela_quarentena: workspace.quarantine.invalid_documents

@@ -1,58 +1,64 @@
 {
-  "collections": [
+  "colecoes": [
     {
-      "collection": "movies",
-      "load_type": "incremental",
-      "watermark_field": "lastupdated",
-      "batch_size": 1000,
-      "output_partitions": 2,
-      "projection": null,
-      "enabled": true
+      "colecao": "movies",
+      "modo_carga": "incremental",
+      "campo_watermark": "lastupdated",
+      "destino": "movies",
+      "tamanho_lote": 1000,
+      "particoes_saida": 2,
+      "projecao": null,
+      "habilitada": true
     },
     {
-      "collection": "comments",
-      "load_type": "incremental",
-      "watermark_field": "date",
-      "batch_size": 2000,
-      "output_partitions": 2,
-      "projection": null,
-      "enabled": true
+      "colecao": "comments",
+      "modo_carga": "incremental",
+      "campo_watermark": "date",
+      "destino": "comments",
+      "tamanho_lote": 2000,
+      "particoes_saida": 2,
+      "projecao": null,
+      "habilitada": true
     },
     {
-      "collection": "users",
-      "load_type": "full",
-      "watermark_field": null,
-      "batch_size": 500,
-      "output_partitions": 1,
-      "projection": null,
-      "enabled": true
+      "colecao": "users",
+      "modo_carga": "full",
+      "campo_watermark": null,
+      "destino": "users",
+      "tamanho_lote": 500,
+      "particoes_saida": 1,
+      "projecao": null,
+      "habilitada": true
     },
     {
-      "collection": "theaters",
-      "load_type": "full",
-      "watermark_field": null,
-      "batch_size": 1000,
-      "output_partitions": 1,
-      "projection": null,
-      "enabled": true
+      "colecao": "theaters",
+      "modo_carga": "full",
+      "campo_watermark": null,
+      "destino": "theaters",
+      "tamanho_lote": 1000,
+      "particoes_saida": 1,
+      "projecao": null,
+      "habilitada": true
     },
     {
-      "collection": "sessions",
-      "load_type": "full",
-      "watermark_field": null,
-      "batch_size": 500,
-      "output_partitions": 1,
-      "projection": null,
-      "enabled": true
+      "colecao": "sessions",
+      "modo_carga": "full",
+      "campo_watermark": null,
+      "destino": "sessions",
+      "tamanho_lote": 500,
+      "particoes_saida": 1,
+      "projecao": null,
+      "habilitada": true
     },
     {
-      "collection": "embedded_movies",
-      "load_type": "full",
-      "watermark_field": null,
-      "batch_size": 250,
-      "output_partitions": 2,
-      "projection": null,
-      "enabled": true
+      "colecao": "embedded_movies",
+      "modo_carga": "full",
+      "campo_watermark": null,
+      "destino": "embedded_movies",
+      "tamanho_lote": 250,
+      "particoes_saida": 2,
+      "projecao": null,
+      "habilitada": true
     }
   ]
 }

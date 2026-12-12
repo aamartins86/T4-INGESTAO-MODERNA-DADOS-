@@ -14,11 +14,14 @@ from .extracao import (
     construir_filtro,
     serializar_documento,
 )
+from .carga_bronze import CarregadorBronze, ErroCargaBronze
 
 __all__ = [
     "ConfiguracaoColecao",
     "ConfiguracaoPipeline",
+    "CarregadorBronze",
     "ErroConfiguracao",
+    "ErroCargaBronze",
     "DocumentoExtraido",
     "DocumentoInvalido",
     "ExtratorMongo",

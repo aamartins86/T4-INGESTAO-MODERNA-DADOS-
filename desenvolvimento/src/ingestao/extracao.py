@@ -185,7 +185,7 @@ class ExtratorMongo:
                             configuracao.campo_watermark,
                         )
                     )
-                except (TypeError, ValueError) as erro:
+                except Exception as erro:
                     invalidos.append(
                         DocumentoInvalido(
                             identificador_origem=(

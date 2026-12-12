@@ -57,6 +57,18 @@ flowchart TB
 Os campos com prefixo `_` são técnicos. O documento de negócio não é renomeado,
 achatado ou filtrado na Bronze.
 
+## Controle de execuções
+
+`<catalog>.bronze.control_ingestion_log` registra uma linha por execução e
+coleção, com `_ingestion_id`, `collection`, `load_type`, watermarks inicial e
+final, contagens lidas, gravadas, já existentes e em quarentena, horários,
+duração, status e mensagem de erro. Apenas uma execução `SUCCESS` fornece a
+watermark para a próxima carga incremental.
+
+Documentos que não puderem ser serializados são gravados em
+`<catalog>.quarantine.invalid_documents`, com identificador de execução, coleção,
+identificador de origem, conteúdo recuperado e motivo.
+
 ## Decisões e justificativas
 
 ### Documento bruto em Extended JSON

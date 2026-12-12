@@ -199,6 +199,10 @@ def _carregar_colecoes(dados: Mapping[str, Any]) -> tuple[ConfiguracaoColecao, .
             raise ErroConfiguracao(f"Projeção inválida para {nome}")
         if projecao and projecao.get("_id") in (0, False):
             raise ErroConfiguracao(f"A projeção não pode remover _id de {nome}")
+        if projecao is not None:
+            raise ErroConfiguracao(
+                f"A Bronze preserva o documento completo; remova 'projecao' de {nome}"
+            )
 
         habilitada = item.get("habilitada")
         if not isinstance(habilitada, bool):

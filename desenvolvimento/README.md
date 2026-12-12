@@ -52,18 +52,20 @@ Detalhes e decisões: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 
 1. Ajustar `config/pipeline_config.yaml` ao catálogo e storage do workspace.
 2. Revisar os modos de carga em `config/collections.json`.
-3. Importar e executar `notebooks/00_configurar_secrets.py` separadamente.
-4. Nunca versionar URI, usuário, senha ou token.
+3. Importar e executar `notebooks/00_configurar_segredos.py` separadamente.
+4. Executar `notebooks/01_executar_ingestao.py` no Databricks. Comece com
+   `comments`; selecione `todas` para executar as seis coleções.
+5. Nunca versionar URI, usuário, senha ou token.
 
 ## Referência de leitura
 
 O repositório da disciplina foi consultado apenas como referência de estrutura e
 checklist de entrega: <https://github.com/leivio/T4-INGESTAO-MODERNA-DADOS->.
 
-## Limitações atuais
+## Validação no Databricks
 
-- O código da engine e os testes ainda serão implementados na Fase 2.
-- As evidências dependem de um workspace Databricks e de um cluster Atlas
-  acessíveis pelo grupo.
-- A estratégia definitiva de orquestração será validada depois do primeiro
-  processamento ponta a ponta.
+O núcleo de configuração, extração, carga Bronze, controle, watermark e
+quarentena está implementado. O fluxo ainda precisa ser executado no workspace
+do grupo para validar permissões, conectividade do Atlas, formato de notebook e
+compatibilidade com a versão do Databricks Runtime. As evidências dessa execução
+devem ser salvas em `docs/evidencias/`.

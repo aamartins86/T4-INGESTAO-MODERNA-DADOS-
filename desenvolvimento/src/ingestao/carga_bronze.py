@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from dataclasses import dataclass
 from typing import Iterable
 
 from delta.tables import DeltaTable
@@ -29,6 +30,14 @@ _ESQUEMA_ENTRADA = StructType(
 
 class ErroCargaBronze(ValueError):
     """Indica lote ou destino incompatível com a escrita Bronze."""
+
+
+@dataclass(frozen=True)
+class ResultadoCargaBronze:
+    """Contagem de documentos novos e já presentes no destino."""
+
+    qtd_gravada: int
+    qtd_ja_existente: int
 
 
 class CarregadorBronze:
@@ -58,15 +67,15 @@ class CarregadorBronze:
         self,
         configuracao_colecao: ConfiguracaoColecao,
         documentos: Iterable[DocumentoExtraido],
-    ) -> int:
-        """Insere um lote e retorna quantas chaves novas foram gravadas."""
+    ) -> ResultadoCargaBronze:
+        """Insere um lote e informa quantas chaves eram novas ou existentes."""
 
         linhas = [
             (documento.identificador_origem, documento.documento_bruto)
             for documento in documentos
         ]
         if not linhas:
-            return 0
+            return ResultadoCargaBronze(qtd_gravada=0, qtd_ja_existente=0)
 
         frequencias = Counter(identificador for identificador, _ in linhas)
         duplicados = sorted(
@@ -111,7 +120,7 @@ class CarregadorBronze:
                 .partitionBy("_ingestion_date")
                 .saveAsTable(nome_tabela)
             )
-            return len(linhas)
+            return ResultadoCargaBronze(qtd_gravada=len(linhas), qtd_ja_existente=0)
 
         tabela_delta = DeltaTable.forName(self._spark, nome_tabela)
         chaves_existentes = tabela_delta.toDF().select("_source_id")
@@ -127,7 +136,10 @@ class CarregadorBronze:
             .whenNotMatchedInsertAll()
             .execute()
         )
-        return qtd_novas
+        return ResultadoCargaBronze(
+            qtd_gravada=qtd_novas,
+            qtd_ja_existente=len(linhas) - qtd_novas,
+        )
 
 
 def _validar_identificador(valor: str) -> str:

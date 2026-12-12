@@ -6,10 +6,24 @@ from .configuracao import (
     ErroConfiguracao,
     carregar_configuracoes,
 )
+from .extracao import (
+    DocumentoExtraido,
+    DocumentoInvalido,
+    ExtratorMongo,
+    LoteExtracao,
+    construir_filtro,
+    serializar_documento,
+)
 
 __all__ = [
     "ConfiguracaoColecao",
     "ConfiguracaoPipeline",
     "ErroConfiguracao",
+    "DocumentoExtraido",
+    "DocumentoInvalido",
+    "ExtratorMongo",
+    "LoteExtracao",
     "carregar_configuracoes",
+    "construir_filtro",
+    "serializar_documento",
 ]

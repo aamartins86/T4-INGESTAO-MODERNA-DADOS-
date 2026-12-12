@@ -197,6 +197,8 @@ def _carregar_colecoes(dados: Mapping[str, Any]) -> tuple[ConfiguracaoColecao, .
         projecao = item.get("projecao")
         if projecao is not None and not isinstance(projecao, dict):
             raise ErroConfiguracao(f"Projeção inválida para {nome}")
+        if projecao and projecao.get("_id") in (0, False):
+            raise ErroConfiguracao(f"A projeção não pode remover _id de {nome}")
 
         habilitada = item.get("habilitada")
         if not isinstance(habilitada, bool):

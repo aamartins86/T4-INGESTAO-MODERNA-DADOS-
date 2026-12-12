@@ -1,28 +1,29 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Configuração isolada de secrets
+# MAGIC # Configuração de segredos
 # MAGIC
-# MAGIC Execute este notebook manualmente uma única vez. A URI será solicitada
-# MAGIC em um campo protegido e não ficará gravada no código.
+# MAGIC Execute este notebook uma única vez. A URI é solicitada em um campo
+# MAGIC protegido e não fica gravada no código ou no histórico do Git.
 
 # COMMAND ----------
 
 from getpass import getpass
+
 from databricks.sdk import WorkspaceClient
 
-SCOPE = "sample-mflix"
-KEY = "mongodb-uri"
+ESCOPO = "sample-mflix"
+CHAVE = "mongodb-uri"
 
-workspace = WorkspaceClient()
-scopes = {item.name for item in workspace.secrets.list_scopes()}
+cliente = WorkspaceClient()
+escopos_existentes = {item.name for item in cliente.secrets.list_scopes()}
 
-if SCOPE not in scopes:
-    workspace.secrets.create_scope(scope=SCOPE)
+if ESCOPO not in escopos_existentes:
+    cliente.secrets.create_scope(scope=ESCOPO)
 
-workspace.secrets.put_secret(
-    scope=SCOPE,
-    key=KEY,
+cliente.secrets.put_secret(
+    scope=ESCOPO,
+    key=CHAVE,
     string_value=getpass("MongoDB URI: "),
 )
 
-print(f"Secret '{KEY}' configurado no scope '{SCOPE}'.")
+print(f"Segredo '{CHAVE}' configurado no escopo '{ESCOPO}'.")

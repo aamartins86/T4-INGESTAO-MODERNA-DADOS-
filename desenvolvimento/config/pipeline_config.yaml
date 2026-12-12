@@ -1,0 +1,26 @@
+project:
+  name: sample_mflix_modern_ingestion
+  source_system: mongodb_atlas
+  database: sample_mflix
+
+databricks:
+  catalog: workspace
+  bronze_schema: bronze
+  quarantine_schema: quarantine
+  bronze_base_path: dbfs:/tmp/sample_mflix/bronze
+  checkpoint_base_path: dbfs:/tmp/sample_mflix/checkpoints
+
+secrets:
+  scope: sample-mflix
+  mongodb_uri_key: mongodb-uri
+
+ingestion:
+  default_batch_size: 1000
+  retry_attempts: 3
+  retry_initial_delay_seconds: 2
+  reconciliation_tolerance_percent: 0.0
+  source_path: mongodb_atlas
+
+control:
+  table: workspace.bronze.control_ingestion_log
+  quarantine_table: workspace.quarantine.invalid_documents

@@ -1,0 +1,23 @@
+# Credenciais e configurações locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Databricks e IDE
+.databricks/
+.idea/
+.vscode/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db

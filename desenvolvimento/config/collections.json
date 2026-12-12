@@ -1,0 +1,58 @@
+{
+  "collections": [
+    {
+      "collection": "movies",
+      "load_type": "incremental",
+      "watermark_field": "lastupdated",
+      "batch_size": 1000,
+      "output_partitions": 2,
+      "projection": null,
+      "enabled": true
+    },
+    {
+      "collection": "comments",
+      "load_type": "incremental",
+      "watermark_field": "date",
+      "batch_size": 2000,
+      "output_partitions": 2,
+      "projection": null,
+      "enabled": true
+    },
+    {
+      "collection": "users",
+      "load_type": "full",
+      "watermark_field": null,
+      "batch_size": 500,
+      "output_partitions": 1,
+      "projection": null,
+      "enabled": true
+    },
+    {
+      "collection": "theaters",
+      "load_type": "full",
+      "watermark_field": null,
+      "batch_size": 1000,
+      "output_partitions": 1,
+      "projection": null,
+      "enabled": true
+    },
+    {
+      "collection": "sessions",
+      "load_type": "full",
+      "watermark_field": null,
+      "batch_size": 500,
+      "output_partitions": 1,
+      "projection": null,
+      "enabled": true
+    },
+    {
+      "collection": "embedded_movies",
+      "load_type": "full",
+      "watermark_field": null,
+      "batch_size": 250,
+      "output_partitions": 2,
+      "projection": null,
+      "enabled": true
+    }
+  ]
+}

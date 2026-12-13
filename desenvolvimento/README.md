@@ -3,9 +3,9 @@
 ## Introdução
 
 Este projeto foi desenvolvido como trabalho final da disciplina de Ingestão
-Moderna de Dados da pós-graduação. Seu objetivo é demonstrar a ingestão de dados
-do MongoDB Atlas para a camada Bronze de um lakehouse no Databricks, usando
-Delta Lake.
+Moderna de Dados da pós-graduação. Seu objetivo é demonstrar a ingestão do banco
+MongoDB disponibilizado para a disciplina na camada Bronze de um lakehouse no
+Databricks, usando Delta Lake.
 
 A solução processa seis coleções do banco de exemplo `sample_mflix`. Os documentos
 são extraídos em lotes, preservados em formato bruto e acompanhados por metadados
@@ -17,8 +17,8 @@ Databricks, mesmo para quem ainda não conhece a plataforma.
 
 ## Fontes
 
-- **Dados de origem:** conjunto de dados de exemplo `sample_mflix`, fornecido
-  pelo MongoDB Atlas. A documentação descreve as coleções utilizadas no projeto:
+- **Dados de origem:** banco `sample_mflix` disponibilizado pelo professor. A
+  documentação do conjunto de dados descreve as coleções utilizadas no projeto:
   [MongoDB — Sample Mflix Dataset Collections](https://www.mongodb.com/docs/manual/sample-data/sample-mflix/).
 - **Plataforma:** instruções oficiais de [inscrição na Databricks Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition)
   e suas [limitações](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
@@ -37,50 +37,34 @@ na inscrição; os notebooks preparam o ambiente de dados.
 
 1. **Criar o Databricks:** [abrir inscrição gratuita](https://login.databricks.com/signup).
    Depois de confirmar a conta, o workspace abre automaticamente.
-2. **Preparar o MongoDB:** [crie sua conta no MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register),
-   crie uma implantação de banco de dados, carregue o conjunto de dados
-   `sample_mflix` e crie um usuário de banco de dados. Guarde a senha desse
-   usuário: você vai precisar dela no próximo passo.
-3. **Copiar a URI — o endereço que o notebook pede:**
-   1. Entre no [MongoDB Atlas](https://cloud.mongodb.com/) e abra o projeto onde
-      criou o banco.
-   2. No menu lateral, abra **Database** (ou **Database Deployments**). Na linha
-      da implantação/cluster que criou, clique em **Connect**.
-   3. Na janela de conexão, escolha **Drivers** ou **Connect your application**.
-   4. Em **Driver**, selecione **Python**. A versão pode ficar na opção padrão.
-   5. Se aparecer **View full code sample**, desmarque essa opção para exibir
-      somente a URI. Clique no botão de copiar ao lado do endereço.
-   6. Cole temporariamente em um editor de texto local. Se aparecer o marcador
-      `<password>` ou `<db_password>`, substitua-o pela senha do usuário de banco
-      criado no passo 2. Não inclua os sinais `<` e `>`. Não compartilhe nem
-      envie esse texto para o GitHub.
-
-   A URI copiada começa com `mongodb+srv://` e terá o nome do seu cluster. Um
-   exemplo fictício é
-   `mongodb+srv://usuario_do_banco:minha_senha@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority`.
-   **Não copie esse exemplo:** use o botão do Atlas para obter o endereço do seu
-   cluster. **Não use `sample_mflix` como URI**: esse é o nome do banco, já
-   configurado separadamente no projeto. Veja também o [guia oficial ilustrado
-   do MongoDB para copiar a URI do Atlas](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/get-started/#find-your-mongodb-atlas-connection-string).
-4. **Adicionar o código:** no Databricks, abra **Workspace > Git folders > Add Git
+2. **Usar o MongoDB do professor:** não crie conta, cluster ou banco MongoDB.
+   O projeto conecta ao banco `sample_mflix` disponibilizado para a disciplina.
+   A URI está no campo `string_value` do exemplo
+   [`code-samples/create-secret.py`](../code-samples/create-secret.py); o leitor
+   [`code-samples/mongo_reader.py`](../code-samples/mongo_reader.py) seleciona o
+   banco `sample_mflix`. Não execute `create-secret.py` no Databricks: ele grava
+   uma credencial escrita diretamente no código. Copie a URI apenas para o
+   campo protegido do passo 5, sem colocá-la em outro arquivo.
+3. **Adicionar o código:** no Databricks, abra **Workspace > Git folders > Add Git
    folder**, informe
    `https://github.com/aamartins86/T4-INGESTAO-MODERNA-DADOS-.git`, escolha a
    branch `main` e abra a pasta `desenvolvimento`.
-5. **Preparar o catálogo e o Volume:** abra
+4. **Preparar o catálogo e o Volume:** abra
    [`00_preparar_ambiente.py`](notebooks/00_preparar_ambiente.py), escolha
    **Serverless** e execute. Ele prepara `meucatalogo`, os schemas e
    `meucatalogo.landing.files`.
-6. **Guardar a URI com segurança:** abra
+5. **Guardar a conexão com segurança:** nos painéis **Environment** dos
+   notebooks 01 e 02, instale `pymongo`, `PyYAML` e `databricks-sdk`. Depois abra
    [`01_configurar_segredos.py`](notebooks/01_configurar_segredos.py), execute e
-   cole a URI copiada no passo 3 no campo protegido.
-7. **Executar a ingestão:** abra
+   cole a URI de conexão fornecida pelo professor no campo protegido. Não a
+   coloque no README, no notebook ou em outro arquivo enviado ao GitHub. O
+   projeto aceita URI começando com `mongodb://` ou `mongodb+srv://`.
+6. **Executar a ingestão:** abra
    [`02_executar_ingestao.py`](notebooks/02_executar_ingestao.py), escolha
    `comments` no parâmetro `colecao` e execute as células. Depois do primeiro
    `SUCCESS`, selecione `todas` para processar as coleções restantes.
 
-> **Antes de executar:** nos painéis **Environment** dos notebooks 01 e 02,
-> instale as dependências `pymongo`, `PyYAML` e `databricks-sdk`.
-> Nunca coloque a URI no código ou no GitHub.
+> **Nunca coloque a URI no código ou no GitHub.**
 
 <details>
 <summary>Detalhes, resultados esperados e solução de problemas</summary>
@@ -101,22 +85,18 @@ da ingestão atual.
 
 ### MongoDB e URI
 
-No Atlas, a implantação precisa ter o conjunto `sample_mflix` carregado e um
-usuário de banco criado. A URI é copiada na página **Database > Connect >
-Drivers**, com **Python** selecionado; não é o nome do banco. O formato oficial da string é descrito na
-[documentação do driver PyMongo](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/connect/connection-targets/).
-Se a senha contiver caracteres especiais, use a senha codificada conforme a
-orientação do Atlas.
-
-O notebook 01 salva a URI no Secret Scope `sample-mflix`, chave `mongodb-uri`. A
-mensagem de sucesso desse notebook confirma que o segredo foi armazenado; a
-conexão com o Atlas só é verificada quando o notebook 02 inicia a ingestão.
+A origem é o MongoDB já disponibilizado para a disciplina; o projeto não cria
+outro banco. A URI é fornecida pelo professor e deve ser salva pelo notebook 01
+no Secret Scope `sample-mflix`, chave `mongodb-uri`. A mensagem de sucesso desse
+notebook confirma que o segredo foi armazenado; a conexão com o Mongo só é
+verificada quando o notebook 02 inicia a ingestão. O exemplo do professor
+`code-samples/create-secret.py` contém uma credencial diretamente no código;
+por isso, não o execute nem copie essa credencial para arquivos versionados.
 
 **Limitação de rede:** a Free Edition restringe o acesso de saída à internet a
-domínios confiáveis; pode bloquear a conexão ao MongoDB Atlas. Se ocorrer erro de
-rede, não abra o Atlas para `0.0.0.0/0` para tentar contornar. Será necessário
-usar um ambiente com conectividade permitida ou outra estratégia de acesso aos
-dados.
+domínios confiáveis; pode bloquear a conexão ao servidor MongoDB fornecido pelo
+professor. Se a conexão falhar por rede, será necessário usar um ambiente com
+conectividade autorizada pelo responsável pela origem.
 
 ### Como conferir o resultado
 
@@ -129,8 +109,8 @@ dados.
   presentes dentro de `desenvolvimento`.
 
 Para evidências da entrega, salve capturas sem credenciais em `docs/evidencias/`.
-Se uma URI for exposta, revogue a credencial no MongoDB Atlas e atualize o
-segredo.
+Se uma URI for exposta, avise o responsável pelo banco para revogar ou trocar a
+credencial e atualize o segredo no Databricks.
 
 </details>
 
@@ -138,7 +118,7 @@ segredo.
 
 ```mermaid
 flowchart LR
-    A[(MongoDB Atlas<br/>sample_mflix)] -->|cursor paginado<br/>full ou incremental| B[Pipeline PySpark]
+    A[(MongoDB do professor<br/>sample_mflix)] -->|cursor paginado<br/>full ou incremental| B[Pipeline PySpark]
     S[Databricks Secret Scope] -. URI protegida .-> B
     C[Configuração<br/>JSON + YAML] --> B
     B -->|documento bruto + metadados| D[(Delta Bronze)]
@@ -176,13 +156,13 @@ desenvolvimento/
 - **Variação de schema:** o conteúdo bruto não depende de schema inferido.
   Documento inválido é enviado à quarentena com o motivo, nunca descartado em
   silêncio.
-- **Segurança:** a URI do Atlas é obtida de um Databricks Secret Scope, e não é
+- **Segurança:** a URI do MongoDB é obtida de um Databricks Secret Scope, e não é
   armazenada no código.
 
 ## Validação no Databricks
 
 O núcleo de configuração, extração, carga Bronze, controle, watermark e
 quarentena está implementado. O fluxo ainda precisa ser executado no workspace
-do grupo para validar permissões, conectividade do Atlas, formato de notebook e
+do grupo para validar permissões, conectividade com o MongoDB do professor, formato de notebook e
 compatibilidade com a versão do Databricks Runtime. As evidências dessa execução
 devem ser salvas em `docs/evidencias/`.

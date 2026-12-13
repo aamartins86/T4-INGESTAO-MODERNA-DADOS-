@@ -2,9 +2,10 @@
 # MAGIC %md
 # MAGIC # Configuração de segredos
 # MAGIC
-# MAGIC Cole a URI de conexão copiada em MongoDB Atlas > Connect > Drivers.
-# MAGIC `sample_mflix` é o nome do banco, não é a URI. O valor é solicitado em
-# MAGIC campo protegido e não fica gravado no código ou no histórico do Git.
+# MAGIC Cole a URI de conexão do MongoDB fornecida pelo professor.
+# MAGIC Não crie outro banco. `sample_mflix` é o nome do banco usado pelo projeto,
+# MAGIC não é a URI. O valor é solicitado em campo protegido e não fica gravado
+# MAGIC no código ou no histórico do Git.
 
 # COMMAND ----------
 
@@ -14,12 +15,12 @@ from databricks.sdk import WorkspaceClient
 
 ESCOPO = "sample-mflix"
 CHAVE = "mongodb-uri"
-uri_mongodb = getpass("Cole a URI de conexão do MongoDB Atlas: ").strip()
+uri_mongodb = getpass("Cole a URI do MongoDB fornecida pelo professor: ").strip()
 
 if not uri_mongodb.startswith(("mongodb+srv://", "mongodb://")):
     raise ValueError(
-        "Valor inválido: informe a URI mongodb+srv:// ou mongodb:// copiada "
-        "do MongoDB Atlas. `sample_mflix` é apenas o nome do banco de dados."
+        "Valor inválido: informe a URI mongodb:// ou mongodb+srv:// fornecida "
+        "para a disciplina. `sample_mflix` é apenas o nome do banco."
     )
 
 cliente = WorkspaceClient()

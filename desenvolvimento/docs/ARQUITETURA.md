@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TB
     subgraph SOURCE[Origem]
-        M[(MongoDB Atlas<br/>sample_mflix)]
+        M[(MongoDB do professor<br/>sample_mflix)]
         C1[movies]
         C2[comments]
         C3[users]

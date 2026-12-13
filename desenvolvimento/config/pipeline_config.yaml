@@ -1,6 +1,6 @@
 projeto:
   nome: ingestao_moderna_sample_mflix
-  sistema_origem: mongodb_atlas
+  sistema_origem: mongodb
   banco_dados: sample_mflix
 
 databricks:
@@ -19,7 +19,7 @@ ingestao:
   tentativas: 3
   atraso_inicial_segundos: 2
   tolerancia_reconciliacao_percentual: 0.0
-  caminho_origem: mongodb_atlas
+  caminho_origem: mongodb_professor
 
 controle:
   tabela: meucatalogo.bronze.control_ingestion_log

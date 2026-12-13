@@ -1,52 +1,31 @@
 # Pipeline de Ingestão Moderna — `sample_mflix`
 
-Projeto final da disciplina de Ingestão Moderna de Dados. A solução ingere as seis
-coleções do MongoDB Atlas para a camada Bronze de um lakehouse em Delta Lake,
-usando um único pipeline parametrizado.
+## Introdução
 
-## Arquitetura proposta
+Este projeto foi desenvolvido como trabalho final da disciplina de Ingestão
+Moderna de Dados da pós-graduação. Seu objetivo é demonstrar a ingestão de dados
+do MongoDB Atlas para a camada Bronze de um lakehouse no Databricks, usando
+Delta Lake.
 
-```mermaid
-flowchart LR
-    A[(MongoDB Atlas<br/>sample_mflix)] -->|cursor paginado<br/>full ou incremental| B[Pipeline PySpark]
-    S[Databricks Secret Scope] -. URI protegida .-> B
-    C[Configuração<br/>JSON + YAML] --> B
-    B -->|documento bruto + metadados| D[(Delta Bronze)]
-    B --> E[(control_ingestion_log)]
-    B --> F[(quarentena)]
-    E --> G[Reconciliação e<br/>observabilidade]
-```
+A solução processa seis coleções do banco de exemplo `sample_mflix`. Os documentos
+são extraídos em lotes, preservados em formato bruto e acompanhados por metadados
+de ingestão. O fluxo também registra cada execução e encaminha documentos que não
+puderem ser serializados para uma tabela de quarentena.
 
-Detalhes e decisões: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+Este README explica, passo a passo, como preparar e executar o projeto no
+Databricks, mesmo para quem ainda não conhece a plataforma.
 
-## Estrutura
+## Fontes
 
-```text
-.
-├── config/                 # parâmetros globais e por coleção
-├── docs/                   # arquitetura, decisões e evidências
-├── jobs/                   # pontos de entrada dos Jobs Databricks
-├── notebooks/              # setup de secrets, execução e evidências
-├── src/ingestao/           # extração, carga, controle e qualidade
-├── tests/                  # testes unitários
-├── CONTRIBUICOES.md
-└── README.md
-```
-
-## Decisões iniciais
-
-- **Plataforma:** Databricks, PySpark e Delta Lake.
-- **Fidelidade Bronze:** cada documento é preservado integralmente em
-  `_raw_document`, usando MongoDB Extended JSON; campos técnicos ficam em colunas
-  separadas.
-- **Incremental:** `comments.date` e `movies.lastupdated`; as demais coleções
-  começam como carga full.
-- **Idempotência:** escrita Delta somente para `_source_id` ainda não existente;
-  o pipeline Bronze não atualiza nem exclui registros já materializados.
-- **Schema drift:** o conteúdo bruto não depende de schema inferido. Documento
-  inválido é enviado à quarentena com o motivo, nunca descartado silenciosamente.
-- **Segurança:** a URI do Atlas é obtida exclusivamente de um Databricks Secret
-  Scope criado pelo notebook dedicado.
+- **Dados de origem:** conjunto de dados de exemplo `sample_mflix`, fornecido
+  pelo MongoDB Atlas. A documentação descreve as coleções utilizadas no projeto:
+  [MongoDB — Sample Mflix Dataset Collections](https://www.mongodb.com/docs/manual/sample-data/sample-mflix/).
+- **Referência acadêmica:** repositório da disciplina consultado somente para
+  leitura, como referência de estrutura e checklist de entrega:
+  [T4 — Ingestão Moderna de Dados](https://github.com/leivio/T4-INGESTAO-MODERNA-DADOS-).
+- **Código do projeto:** repositório GitHub utilizado para versionar esta
+  implementação:
+  [T4-INGESTAO-MODERNA-DADOS- — aamartins86](https://github.com/aamartins86/T4-INGESTAO-MODERNA-DADOS-).
 
 ## Como aplicar o projeto
 
@@ -166,10 +145,50 @@ abra o notebook pelo caminho
 Nunca versione URI, usuário, senha ou token. Se uma credencial for exposta,
 revogue-a no MongoDB Atlas e substitua o segredo no Databricks.
 
-## Referência de leitura
+## Arquitetura
 
-O repositório da disciplina foi consultado apenas como referência de estrutura e
-checklist de entrega: <https://github.com/leivio/T4-INGESTAO-MODERNA-DADOS->.
+```mermaid
+flowchart LR
+    A[(MongoDB Atlas<br/>sample_mflix)] -->|cursor paginado<br/>full ou incremental| B[Pipeline PySpark]
+    S[Databricks Secret Scope] -. URI protegida .-> B
+    C[Configuração<br/>JSON + YAML] --> B
+    B -->|documento bruto + metadados| D[(Delta Bronze)]
+    B --> E[(control_ingestion_log)]
+    B --> F[(quarentena)]
+    E --> G[Reconciliação e<br/>observabilidade]
+```
+
+Detalhes das decisões técnicas: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+
+### Estrutura do projeto
+
+```text
+desenvolvimento/
+├── config/                 # parâmetros globais e por coleção
+├── docs/                   # arquitetura, decisões e evidências
+├── jobs/                   # pontos de entrada dos Jobs Databricks
+├── notebooks/              # configuração de segredos e execução
+├── src/ingestao/           # extração, carga, controle e qualidade
+├── tests/                  # testes automatizados
+├── CONTRIBUICOES.md
+└── README.md
+```
+
+### Decisões do projeto
+
+- **Plataforma:** Databricks, PySpark e Delta Lake.
+- **Fidelidade Bronze:** cada documento é preservado integralmente em
+  `_raw_document`, usando MongoDB Extended JSON; campos técnicos ficam em colunas
+  separadas.
+- **Incremental:** `comments.date` e `movies.lastupdated`; as demais coleções
+  começam como carga completa.
+- **Idempotência:** escrita Delta somente para `_source_id` ainda não existente;
+  a Bronze não atualiza nem exclui registros já materializados.
+- **Variação de schema:** o conteúdo bruto não depende de schema inferido.
+  Documento inválido é enviado à quarentena com o motivo, nunca descartado em
+  silêncio.
+- **Segurança:** a URI do Atlas é obtida de um Databricks Secret Scope, e não é
+  armazenada no código.
 
 ## Validação no Databricks
 

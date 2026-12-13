@@ -4,7 +4,7 @@ projeto:
   banco_dados: sample_mflix
 
 databricks:
-  catalogo: workspace
+  catalogo: meucatalogo
   esquema_bronze: bronze
   esquema_quarentena: quarantine
   caminho_base_bronze: dbfs:/tmp/sample_mflix/bronze
@@ -22,5 +22,5 @@ ingestao:
   caminho_origem: mongodb_atlas
 
 controle:
-  tabela: workspace.bronze.control_ingestion_log
-  tabela_quarentena: workspace.quarantine.invalid_documents
+  tabela: meucatalogo.bronze.control_ingestion_log
+  tabela_quarentena: meucatalogo.quarantine.invalid_documents

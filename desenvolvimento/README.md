@@ -32,154 +32,90 @@ Databricks, mesmo para quem ainda não conhece a plataforma.
 
 ## Como aplicar o projeto
 
-Este roteiro começa com uma pessoa que ainda não tem conta Databricks nem
-workspace. A inscrição na **Free Edition** cria o workspace automaticamente;
-depois, os notebooks deste repositório preparam o catálogo, os schemas e o
-Volume. Não é necessário contratar ou configurar AWS, Azure ou Google Cloud.
+Do zero à primeira carga: siga esta sequência. A Free Edition cria o workspace
+na inscrição; os notebooks preparam o ambiente de dados.
 
-### 1. Crie sua conta e workspace Databricks
-
-1. Acesse [Databricks Free Edition](https://login.databricks.com/signup).
-2. Escolha inscrição por e-mail, Google ou Microsoft e conclua a confirmação
-   solicitada.
-3. Após a inscrição, o Databricks cria o workspace e o abre no navegador. Dê
-   preferência à Free Edition, destinada a estudo e projetos pessoais sem custo.
-4. Essa edição usa compute **Serverless** e tem cotas de uso. Não crie cluster
-   clássico nem infraestrutura de nuvem: essa opção não está disponível na Free
-   Edition. Consulte as [limitações da Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
-
-### 2. Conecte o projeto do GitHub ao workspace
-
-1. No Databricks, abra **Workspace** e escolha **Git folders** ou **Repos**.
-2. Clique em **Add Git folder** (ou **Add Repo**), cole a URL
-   `https://github.com/aamartins86/T4-INGESTAO-MODERNA-DADOS-.git` e selecione a
-   branch `main`.
-3. Se for solicitada autenticação do GitHub, autorize o acesso seguindo a tela
-   do Databricks. O repositório é público, então basta acesso de leitura para
-   baixar o código.
-4. Abra a pasta `desenvolvimento` dentro do repositório. Nela devem aparecer
-   `config`, `src`, `notebooks` e `pyproject.toml`.
-5. Abra os notebooks pela pasta Git. Não copie apenas o notebook para outra
-   pasta: o código Python e os arquivos de configuração precisam permanecer ao
-   lado dele no repositório.
-
-### 3. Crie o catálogo, schemas e Volume pelo notebook
-
-1. Abra `desenvolvimento/notebooks/00_preparar_ambiente.py`.
-2. No seletor de compute, escolha **Serverless** e execute as células em ordem.
-   O primeiro uso pode levar alguns minutos enquanto o Databricks inicia o
-   ambiente.
-3. O notebook executa comandos SQL idempotentes para criar, se ainda não
-   existirem:
-   - catálogo `meucatalogo`;
-   - schemas `meucatalogo.bronze`, `meucatalogo.quarantine` e
-     `meucatalogo.landing`;
-   - Volume gerenciado `meucatalogo.landing.files`, acessível pelo caminho
-     `/Volumes/meucatalogo/landing/files`.
-4. A saída do notebook deve listar os schemas e volumes. Se receber erro de
-   permissão ao criar o catálogo, abra **Catalog** e veja se sua conta tem
-   privilégio para criar catálogo no metastore; sem esse privilégio, nem o
-   notebook nem outro código conseguem criá-lo. A criação dos schemas e volume
-   também requer os privilégios Unity Catalog correspondentes.
-
-O projeto grava as tabelas Delta Bronze em `meucatalogo.bronze` e o log de
-execução em `meucatalogo.bronze.control_ingestion_log`. O Volume é preparado para
-arquivos do projeto, mas a ingestão atual lê diretamente do MongoDB e não grava
-os documentos nele.
-
-### 4. Prepare o MongoDB Atlas
-
-O Databricks e o MongoDB Atlas são serviços separados. Para executar a ingestão,
-é necessário ter uma implantação MongoDB Atlas acessível, com o banco
-`sample_mflix` carregado.
-
-1. Entre no [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) e crie
-   uma conta, se ainda não tiver uma.
-2. Crie um projeto e uma implantação gratuita compatível com sua conta.
-3. Carregue o conjunto de dados de exemplo `sample_mflix` seguindo a
-   [documentação oficial do MongoDB](https://www.mongodb.com/docs/atlas/import/load-sample-data/).
-4. Em **Database Access**, crie um usuário de banco de dados e guarde a senha em
-   local seguro.
-5. Em **Network Access**, configure o acesso de rede conforme as regras do Atlas.
-   Não use `0.0.0.0/0` como solução permanente: isso libera tentativas de conexão
-   de qualquer endereço IP.
-
-**Atenção à conectividade:** a Free Edition restringe o acesso de saída à
-internet a uma lista limitada de domínios confiáveis. Por isso, ela pode bloquear
-a conexão direta do Serverless com o host/porta do MongoDB Atlas. Teste a conexão
-antes da carga. Se o notebook não alcançar o Atlas, não é um erro de criação do
-Volume; será necessário usar um ambiente Databricks cuja rede permita o acesso ao
-Atlas ou escolher outra estratégia de disponibilização dos dados. Não enfraqueça
-a lista de IPs do Atlas para contornar uma restrição da plataforma.
-
-### 5. Configure as dependências do notebook
-
-A Free Edition não oferece instalação de bibliotecas em cluster clássico. Para
-cada notebook que usa bibliotecas Python (`01_configurar_segredos.py` e
-`02_executar_ingestao.py`):
-
-1. Abra o notebook pelo editor da Git folder.
-2. Selecione **Serverless** no menu de compute.
-3. Abra o painel lateral **Environment** e adicione as dependências PyPI
-   `pymongo`, `PyYAML` e `databricks-sdk`.
-4. Aplique as mudanças do ambiente e aguarde a instalação. O notebook de
-   preparação do catálogo não precisa dessas dependências extras.
-
-O Spark e o Delta Lake já são oferecidos pelo Databricks. A dependência e versão
-do Python especificadas pelo projeto estão em `desenvolvimento/pyproject.toml`.
-
-### 6. Cadastre a URI como segredo
-
-1. Abra `desenvolvimento/notebooks/01_configurar_segredos.py` e selecione
-   **Serverless**.
-2. No MongoDB Atlas, abra **Connect** > **Drivers** e copie a connection string
-   para Python. Ela se parece com
+1. **Criar o Databricks:** [abrir inscrição gratuita](https://login.databricks.com/signup).
+   Depois de confirmar a conta, o workspace abre automaticamente.
+2. **Preparar o MongoDB:** [abrir MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register),
+   carregar o conjunto `sample_mflix` e criar um usuário de banco.
+3. **Copiar a URI — este é o endereço que o notebook pede:** no Atlas, abra
+   **Connect > Drivers > Python** e copie a string que começa com
+   `mongodb+srv://`. Exemplo de formato:
    `mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/?retryWrites=true&w=majority`.
-   Substitua os marcadores pelo usuário, senha e endereço reais do seu cluster;
-   não inclua os sinais `<` e `>`.
-3. Execute o notebook e cole essa URI quando o campo protegido aparecer.
-   **Não digite `sample_mflix` nesse campo:** `sample_mflix` é o nome do banco,
-   não uma URL nem uma URI. O banco já está indicado separadamente em
-   `config/pipeline_config.yaml`.
-4. O notebook cria/usa o Secret Scope `sample-mflix` e grava a URI na chave
-   `mongodb-uri`. O valor não deve ser escrito no código nem enviado ao GitHub.
-5. Se a criação do scope ou do segredo falhar por permissão, pare e resolva o
-   acesso a Secrets antes de executar a ingestão. Não coloque a URI diretamente
-   no notebook para contornar o erro.
+   Troque os marcadores pelos dados do seu cluster. **Não use `sample_mflix` como
+   URI**: esse é o nome do banco, que já está definido no projeto.
+4. **Adicionar o código:** no Databricks, abra **Workspace > Git folders > Add Git
+   folder**, informe
+   `https://github.com/aamartins86/T4-INGESTAO-MODERNA-DADOS-.git`, escolha a
+   branch `main` e abra a pasta `desenvolvimento`.
+5. **Preparar o catálogo e o Volume:** abra
+   [`00_preparar_ambiente.py`](notebooks/00_preparar_ambiente.py), escolha
+   **Serverless** e execute. Ele prepara `meucatalogo`, os schemas e
+   `meucatalogo.landing.files`.
+6. **Guardar a URI com segurança:** abra
+   [`01_configurar_segredos.py`](notebooks/01_configurar_segredos.py), execute e
+   cole a URI copiada no passo 3 no campo protegido.
+7. **Executar a ingestão:** abra
+   [`02_executar_ingestao.py`](notebooks/02_executar_ingestao.py), escolha
+   `comments` no parâmetro `colecao` e execute as células. Depois do primeiro
+   `SUCCESS`, selecione `todas` para processar as coleções restantes.
 
-### 7. Execute primeiro uma coleção
+> **Antes de executar:** nos painéis **Environment** dos notebooks 01 e 02,
+> instale as dependências `pymongo`, `PyYAML` e `databricks-sdk`.
+> Nunca coloque a URI no código ou no GitHub.
 
-1. Abra `desenvolvimento/notebooks/02_executar_ingestao.py` pelo repositório Git
-   e selecione **Serverless**.
-2. Execute as células em ordem (ou escolha **Run all**).
-3. Mantenha o parâmetro `colecao` como `comments` para o primeiro teste.
-4. A primeira carga `comments` lê os documentos disponíveis; execuções seguintes
-   usam a watermark registrada no controle.
-5. Ao terminar, confira o resultado mostrado pelo notebook e abra no **Catalog**
-   a tabela `meucatalogo.bronze.control_ingestion_log`. `SUCCESS` indica sucesso;
-   `PARTIAL` ou `FAILED` exige verificar `mensagem_erro` antes de continuar.
-6. Confira os registros em `meucatalogo.bronze.comments`; o documento original
-   está na coluna `_raw_document`.
+<details>
+<summary>Detalhes, resultados esperados e solução de problemas</summary>
 
-### 8. Execute as outras coleções e guarde evidências
+### Preparação do workspace
 
-Depois de validar `comments`, execute uma coleção por vez ou escolha `todas` no
-parâmetro `colecao`. `movies` também é incremental; `users`, `theaters`,
-`sessions` e `embedded_movies` são cargas completas. Logs ficam em
-`meucatalogo.bronze.control_ingestion_log`, e documentos inválidos ficam em
-`meucatalogo.quarantine.invalid_documents`. Salve evidências sem credenciais em
-`docs/evidencias/`.
+A inscrição na Free Edition cria o workspace, compute Serverless e storage
+padrão; não é necessário configurar AWS, Azure, Google Cloud ou criar um cluster
+clássico. A edição tem limites de uso e é voltada a projetos de estudo. Consulte
+as [limitações oficiais](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
 
-### Se o import `from ingestao import ...` falhar
+O notebook 00 cria o catálogo `meucatalogo`, os schemas `bronze`, `quarantine` e
+`landing`, e o Volume `files`. Se a criação do catálogo falhar por permissão, a
+conta precisa receber o privilégio Unity Catalog para criar catálogos. O pipeline
+grava tabelas Delta em `meucatalogo.bronze`; o Volume fica disponível em
+`/Volumes/meucatalogo/landing/files` para arquivos, mas não recebe os documentos
+da ingestão atual.
 
-Confirme que abriu `02_executar_ingestao.py` dentro de
-`desenvolvimento/notebooks` na Git folder, e que `desenvolvimento/src/ingestao`
-e `desenvolvimento/config` existem na mesma pasta `desenvolvimento`. Se acabou de
-atualizar o Git, use **Pull/Sync** e reabra o notebook. O catálogo e o Volume não
-são diretórios de código Python.
+### MongoDB e URI
 
-Nunca versione URI, usuário, senha ou token. Se uma credencial for exposta,
-revogue-a no MongoDB Atlas e substitua o segredo no Databricks.
+No Atlas, a implantação precisa ter o conjunto `sample_mflix` carregado e um
+usuário de banco criado. A URI é copiada em **Connect > Drivers > Python**; não é
+o nome do banco. O formato oficial da string é descrito na
+[documentação do driver PyMongo](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/connect/connection-targets/).
+Se a senha contiver caracteres especiais, use a senha codificada conforme a
+orientação do Atlas.
+
+O notebook 01 salva a URI no Secret Scope `sample-mflix`, chave `mongodb-uri`. A
+mensagem de sucesso desse notebook confirma que o segredo foi armazenado; a
+conexão com o Atlas só é verificada quando o notebook 02 inicia a ingestão.
+
+**Limitação de rede:** a Free Edition restringe o acesso de saída à internet a
+domínios confiáveis; pode bloquear a conexão ao MongoDB Atlas. Se ocorrer erro de
+rede, não abra o Atlas para `0.0.0.0/0` para tentar contornar. Será necessário
+usar um ambiente com conectividade permitida ou outra estratégia de acesso aos
+dados.
+
+### Como conferir o resultado
+
+- `SUCCESS`: carga concluída; confira `meucatalogo.bronze.comments` e o log
+  `meucatalogo.bronze.control_ingestion_log`.
+- `PARTIAL` ou `FAILED`: leia `mensagem_erro` no log antes de tentar novamente.
+- Documentos inválidos: consulte `meucatalogo.quarantine.invalid_documents`.
+- Se `from ingestao import ...` falhar, confirme que abriu o notebook dentro de
+  `desenvolvimento/notebooks` na Git folder e que `src/ingestao` e `config` estão
+  presentes dentro de `desenvolvimento`.
+
+Para evidências da entrega, salve capturas sem credenciais em `docs/evidencias/`.
+Se uma URI for exposta, revogue a credencial no MongoDB Atlas e atualize o
+segredo.
+
+</details>
 
 ## Arquitetura
 

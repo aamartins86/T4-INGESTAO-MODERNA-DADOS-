@@ -58,7 +58,9 @@ na inscrição; os notebooks preparam o ambiente de dados.
    [`01_configurar_segredos.py`](notebooks/01_configurar_segredos.py), execute e
    cole a URI de conexão fornecida pelo professor no campo protegido. Não a
    coloque no README, no notebook ou em outro arquivo enviado ao GitHub. O
-   projeto aceita URI começando com `mongodb://` ou `mongodb+srv://`.
+   projeto aceita URI começando com `mongodb://` ou `mongodb+srv://`. Esse passo
+   solicita a URI apenas se o segredo ainda não existir; nas próximas execuções,
+   o notebook detecta o segredo e não pede novamente.
 6. **Executar a ingestão:** abra
    [`02_executar_ingestao.py`](notebooks/02_executar_ingestao.py), escolha
    `comments` no parâmetro `colecao` e execute as células. Depois do primeiro
@@ -86,9 +88,10 @@ da ingestão atual.
 ### MongoDB e URI
 
 A origem é o MongoDB já disponibilizado para a disciplina; o projeto não cria
-outro banco. A URI é fornecida pelo professor e deve ser salva pelo notebook 01
-no Secret Scope `sample-mflix`, chave `mongodb-uri`. A mensagem de sucesso desse
-notebook confirma que o segredo foi armazenado; a conexão com o Mongo só é
+outro banco. O notebook 01 procura o segredo no Secret Scope `conn-db`, chave
+`cnn-mongodb-sampleflix`, os mesmos nomes usados no exemplo do professor. Se o
+segredo já estiver cadastrado, o notebook não pede a URI. Caso ainda não exista,
+solicita a URI uma única vez e a salva nesse local. A conexão com o Mongo só é
 verificada quando o notebook 02 inicia a ingestão. O exemplo do professor
 `code-samples/create-secret.py` contém uma credencial diretamente no código;
 por isso, não o execute nem copie essa credencial para arquivos versionados.

@@ -13,15 +13,8 @@ from getpass import getpass
 
 from databricks.sdk import WorkspaceClient
 
-ESCOPO = "sample-mflix"
-CHAVE = "mongodb-uri"
-uri_mongodb = getpass("Cole a URI do MongoDB fornecida pelo professor: ").strip()
-
-if not uri_mongodb.startswith(("mongodb+srv://", "mongodb://")):
-    raise ValueError(
-        "Valor inválido: informe a URI mongodb:// ou mongodb+srv:// fornecida "
-        "para a disciplina. `sample_mflix` é apenas o nome do banco."
-    )
+ESCOPO = "conn-db"
+CHAVE = "cnn-mongodb-sampleflix"
 
 cliente = WorkspaceClient()
 escopos_existentes = {item.name for item in cliente.secrets.list_scopes()}
@@ -29,10 +22,27 @@ escopos_existentes = {item.name for item in cliente.secrets.list_scopes()}
 if ESCOPO not in escopos_existentes:
     cliente.secrets.create_scope(scope=ESCOPO)
 
-cliente.secrets.put_secret(
-    scope=ESCOPO,
-    key=CHAVE,
-    string_value=uri_mongodb,
-)
+chaves_existentes = {
+    item.key for item in cliente.secrets.list_secrets(scope=ESCOPO)
+}
 
-print(f"Segredo '{CHAVE}' configurado no escopo '{ESCOPO}'.")
+if CHAVE in chaves_existentes:
+    print(
+        f"O segredo '{CHAVE}' já existe no escopo '{ESCOPO}'. "
+        "Nenhuma URI foi solicitada."
+    )
+else:
+    uri_mongodb = getpass("Cole a URI do MongoDB fornecida pelo professor: ").strip()
+
+    if not uri_mongodb.startswith(("mongodb+srv://", "mongodb://")):
+        raise ValueError(
+            "Valor inválido: informe a URI mongodb:// ou mongodb+srv:// fornecida "
+            "para a disciplina. `sample_mflix` é apenas o nome do banco."
+        )
+
+    cliente.secrets.put_secret(
+        scope=ESCOPO,
+        key=CHAVE,
+        string_value=uri_mongodb,
+    )
+    print(f"Segredo '{CHAVE}' configurado no escopo '{ESCOPO}'.")

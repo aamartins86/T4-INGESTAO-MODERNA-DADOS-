@@ -11,8 +11,8 @@ databricks:
   caminho_base_checkpoint: dbfs:/tmp/sample_mflix/checkpoints
 
 segredos:
-  escopo: sample-mflix
-  chave_uri_mongodb: mongodb-uri
+  escopo: conn-db
+  chave_uri_mongodb: cnn-mongodb-sampleflix
 
 ingestao:
   tamanho_lote_padrao: 1000

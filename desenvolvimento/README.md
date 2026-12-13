@@ -132,11 +132,18 @@ do Python especificadas pelo projeto estão em `desenvolvimento/pyproject.toml`.
 
 1. Abra `desenvolvimento/notebooks/01_configurar_segredos.py` e selecione
    **Serverless**.
-2. Execute a célula. Quando solicitado, informe a URI fornecida pelo MongoDB
-   Atlas; ela deve permitir acesso ao banco `sample_mflix`.
-3. O notebook cria/usa o Secret Scope `sample-mflix` e grava a URI na chave
+2. No MongoDB Atlas, abra **Connect** > **Drivers** e copie a connection string
+   para Python. Ela se parece com
+   `mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/?retryWrites=true&w=majority`.
+   Substitua os marcadores pelo usuário, senha e endereço reais do seu cluster;
+   não inclua os sinais `<` e `>`.
+3. Execute o notebook e cole essa URI quando o campo protegido aparecer.
+   **Não digite `sample_mflix` nesse campo:** `sample_mflix` é o nome do banco,
+   não uma URL nem uma URI. O banco já está indicado separadamente em
+   `config/pipeline_config.yaml`.
+4. O notebook cria/usa o Secret Scope `sample-mflix` e grava a URI na chave
    `mongodb-uri`. O valor não deve ser escrito no código nem enviado ao GitHub.
-4. Se a criação do scope ou do segredo falhar por permissão, pare e resolva o
+5. Se a criação do scope ou do segredo falhar por permissão, pare e resolva o
    acesso a Secrets antes de executar a ingestão. Não coloque a URI diretamente
    no notebook para contornar o erro.
 

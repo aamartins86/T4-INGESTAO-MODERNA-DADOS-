@@ -37,14 +37,31 @@ na inscrição; os notebooks preparam o ambiente de dados.
 
 1. **Criar o Databricks:** [abrir inscrição gratuita](https://login.databricks.com/signup).
    Depois de confirmar a conta, o workspace abre automaticamente.
-2. **Preparar o MongoDB:** [abrir MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register),
-   carregar o conjunto `sample_mflix` e criar um usuário de banco.
-3. **Copiar a URI — este é o endereço que o notebook pede:** no Atlas, abra
-   **Connect > Drivers > Python** e copie a string que começa com
-   `mongodb+srv://`. Exemplo de formato:
-   `mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/?retryWrites=true&w=majority`.
-   Troque os marcadores pelos dados do seu cluster. **Não use `sample_mflix` como
-   URI**: esse é o nome do banco, que já está definido no projeto.
+2. **Preparar o MongoDB:** [crie sua conta no MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register),
+   crie uma implantação de banco de dados, carregue o conjunto de dados
+   `sample_mflix` e crie um usuário de banco de dados. Guarde a senha desse
+   usuário: você vai precisar dela no próximo passo.
+3. **Copiar a URI — o endereço que o notebook pede:**
+   1. Entre no [MongoDB Atlas](https://cloud.mongodb.com/) e abra o projeto onde
+      criou o banco.
+   2. No menu lateral, abra **Database** (ou **Database Deployments**). Na linha
+      da implantação/cluster que criou, clique em **Connect**.
+   3. Na janela de conexão, escolha **Drivers** ou **Connect your application**.
+   4. Em **Driver**, selecione **Python**. A versão pode ficar na opção padrão.
+   5. Se aparecer **View full code sample**, desmarque essa opção para exibir
+      somente a URI. Clique no botão de copiar ao lado do endereço.
+   6. Cole temporariamente em um editor de texto local. Se aparecer o marcador
+      `<password>` ou `<db_password>`, substitua-o pela senha do usuário de banco
+      criado no passo 2. Não inclua os sinais `<` e `>`. Não compartilhe nem
+      envie esse texto para o GitHub.
+
+   A URI copiada começa com `mongodb+srv://` e terá o nome do seu cluster. Um
+   exemplo fictício é
+   `mongodb+srv://usuario_do_banco:minha_senha@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority`.
+   **Não copie esse exemplo:** use o botão do Atlas para obter o endereço do seu
+   cluster. **Não use `sample_mflix` como URI**: esse é o nome do banco, já
+   configurado separadamente no projeto. Veja também o [guia oficial ilustrado
+   do MongoDB para copiar a URI do Atlas](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/get-started/#find-your-mongodb-atlas-connection-string).
 4. **Adicionar o código:** no Databricks, abra **Workspace > Git folders > Add Git
    folder**, informe
    `https://github.com/aamartins86/T4-INGESTAO-MODERNA-DADOS-.git`, escolha a
@@ -85,8 +102,8 @@ da ingestão atual.
 ### MongoDB e URI
 
 No Atlas, a implantação precisa ter o conjunto `sample_mflix` carregado e um
-usuário de banco criado. A URI é copiada em **Connect > Drivers > Python**; não é
-o nome do banco. O formato oficial da string é descrito na
+usuário de banco criado. A URI é copiada na página **Database > Connect >
+Drivers**, com **Python** selecionado; não é o nome do banco. O formato oficial da string é descrito na
 [documentação do driver PyMongo](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/connect/connection-targets/).
 Se a senha contiver caracteres especiais, use a senha codificada conforme a
 orientação do Atlas.

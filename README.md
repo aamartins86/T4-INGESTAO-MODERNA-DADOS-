@@ -106,24 +106,7 @@ Unity Catalog e valida a configuração, e **Execução**, que carrega as coleç
 
 > **Nunca coloque a URI no código ou no GitHub.**
 
-<details>
-<summary>Detalhes, resultados esperados e solução de problemas</summary>
-
-### Preparação do workspace
-
-A inscrição na Free Edition cria o workspace, compute Serverless e storage
-padrão; não é necessário configurar AWS, Azure, Google Cloud ou criar um cluster
-clássico. A edição tem limites de uso e é voltada a projetos de estudo. Consulte
-as [limitações oficiais](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
-
-O notebook 00 cria o catálogo `meucatalogo`, os schemas `bronze`, `quarantine` e
-`landing`, e o Volume `files`. A execução do notebook 02 grava arquivos JSONL
-brutos por lote no Volume `meucatalogo.landing.files`, organizados em pastas
-diárias. As tabelas Delta ficam em `meucatalogo.bronze.<coleção>`. Se a criação
-do catálogo falhar por permissão, a conta precisa receber o privilégio Unity
-Catalog para criar catálogos.
-
-### Tabelas, tipo de carga e armazenamento
+## Tabelas, tipo de carga e armazenamento
 
 Cada coleção é gravada em uma tabela Delta na Bronze e também em arquivos JSONL
 brutos no Volume Landing. O caminho dos arquivos inclui a coleção e o período da
@@ -145,6 +128,23 @@ formados. Os arquivos são particionados por ano, mês e dia, e cada lote gera u
 arquivo JSONL. Além das seis tabelas de dados, o pipeline mantém
 `meucatalogo.bronze.control_ingestion_log` para controle das execuções e
 `meucatalogo.quarantine.invalid_documents` para documentos inválidos.
+
+<details>
+<summary>Detalhes, resultados esperados e solução de problemas</summary>
+
+### Preparação do workspace
+
+A inscrição na Free Edition cria o workspace, compute Serverless e storage
+padrão; não é necessário configurar AWS, Azure, Google Cloud ou criar um cluster
+clássico. A edição tem limites de uso e é voltada a projetos de estudo. Consulte
+as [limitações oficiais](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
+
+O notebook 00 cria o catálogo `meucatalogo`, os schemas `bronze`, `quarantine` e
+`landing`, e o Volume `files`. A execução do notebook 02 grava arquivos JSONL
+brutos por lote no Volume `meucatalogo.landing.files`, organizados em pastas
+diárias. As tabelas Delta ficam em `meucatalogo.bronze.<coleção>`. Se a criação
+do catálogo falhar por permissão, a conta precisa receber o privilégio Unity
+Catalog para criar catálogos.
 
 ### MongoDB e URI
 

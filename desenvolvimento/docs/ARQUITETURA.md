@@ -23,13 +23,15 @@ flowchart TB
     subgraph ENGINE[Engine genérica]
         EXT[Extract<br/>batch + retry + watermark]
         VAL[Validate<br/>chave + duplicidade + contagem]
-        LOAD[Load<br/>Delta idempotente]
+        LAND[Landing<br/>JSONL por lote e dia]
+        LOAD[Bronze<br/>Delta idempotente]
         CTL[Control<br/>status + watermark]
-        EXT --> VAL --> LOAD --> CTL
+        EXT --> VAL --> LAND --> LOAD --> CTL
     end
 
     subgraph LAKE[Lakehouse]
         BR[(Bronze Delta<br/>documento bruto)]
+        VOL[(Volume Landing<br/>JSONL bruto por período)]
         LOG[(control_ingestion_log)]
         Q[(quarentena)]
     end
@@ -37,6 +39,7 @@ flowchart TB
     M --> EXT
     CFG --> EXT
     SEC -. URI .-> EXT
+    LAND --> VOL
     LOAD --> BR
     VAL -. inválidos .-> Q
     CTL --> LOG
@@ -104,6 +107,8 @@ depois da reconciliação; uma falha não avança o estado.
 
 ## Nomenclatura
 
+- Arquivos Landing: `/Volumes/<catalog>/landing/files/<database>/<collection>/AAAA/AAAA-MM/AAAA-MM-DD/*.jsonl`.
+- Cada arquivo contém um lote de documentos MongoDB em Extended JSON canônico, um documento por linha.
 - Tabelas: `<catalog>.bronze.<collection>`.
 - Controle: `<catalog>.bronze.control_ingestion_log`.
 - Quarentena: `<catalog>.quarantine.invalid_documents`.

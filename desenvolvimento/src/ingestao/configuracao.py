@@ -37,6 +37,7 @@ class ConfiguracaoDatabricks:
     catalogo: str
     esquema_bronze: str
     esquema_quarentena: str
+    caminho_volume_landing: str
     caminho_base_bronze: str
     caminho_base_checkpoint: str
 
@@ -121,6 +122,7 @@ def carregar_configuracoes(diretorio: str | Path) -> ConfiguracaoPipeline:
             catalogo=_texto(databricks, "catalogo"),
             esquema_bronze=_texto(databricks, "esquema_bronze"),
             esquema_quarentena=_texto(databricks, "esquema_quarentena"),
+            caminho_volume_landing=_texto(databricks, "caminho_volume_landing"),
             caminho_base_bronze=_texto(databricks, "caminho_base_bronze"),
             caminho_base_checkpoint=_texto(databricks, "caminho_base_checkpoint"),
         ),

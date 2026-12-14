@@ -7,6 +7,7 @@ databricks:
   catalogo: meucatalogo
   esquema_bronze: bronze
   esquema_quarentena: quarantine
+  caminho_volume_landing: /Volumes/meucatalogo/landing/files
   caminho_base_bronze: dbfs:/tmp/sample_mflix/bronze
   caminho_base_checkpoint: dbfs:/tmp/sample_mflix/checkpoints
 

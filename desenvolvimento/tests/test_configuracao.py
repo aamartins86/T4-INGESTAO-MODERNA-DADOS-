@@ -15,6 +15,9 @@ def test_carrega_as_seis_colecoes_do_projeto() -> None:
 
     assert len(configuracao.colecoes) == 6
     assert len(configuracao.colecoes_habilitadas) == 6
+    assert configuracao.databricks.caminho_volume_landing == (
+        "/Volumes/meucatalogo/landing/files"
+    )
     assert configuracao.obter_colecao("comments").modo_carga == "incremental"
     assert configuracao.obter_colecao("comments").campo_watermark == "date"
 

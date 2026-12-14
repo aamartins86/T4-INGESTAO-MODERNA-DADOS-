@@ -35,7 +35,7 @@ try:
 except Exception:
     dbutils.widgets.dropdown(
         "colecao",
-        "comments",
+        "todas",
         [
             "comments",
             "movies",

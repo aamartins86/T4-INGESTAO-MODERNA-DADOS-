@@ -12,6 +12,7 @@ from .carga_bronze import CarregadorBronze
 from .configuracao import ConfiguracaoPipeline
 from .controle import ControleIngestao
 from .extracao import ExtratorMongo
+from .landing import GravadorLanding
 from .quarentena import GravadorQuarentena
 
 
@@ -55,6 +56,9 @@ def executar_ingestao(
         identificador_execucao=identificador_execucao,
         caminho_origem=configuracao.ingestao.caminho_origem,
     )
+    gravador_landing = GravadorLanding(
+        configuracao.databricks.caminho_volume_landing
+    )
     quarentena = GravadorQuarentena(
         spark=spark,
         configuracao=configuracao.databricks,
@@ -75,6 +79,18 @@ def executar_ingestao(
                 if configuracao_colecao.modo_carga == "incremental"
                 else None
             )
+            if (
+                watermark_inicial is not None
+                and not gravador_landing.tem_arquivos(
+                    configuracao.projeto.banco_dados,
+                    configuracao_colecao.colecao,
+                )
+            ):
+                print(
+                    f"[LANDING] Sem histórico de {configuracao_colecao.colecao}; "
+                    "a execução fará a carga inicial completa para o Volume."
+                )
+                watermark_inicial = None
             inicio = controle.iniciar_execucao(
                 identificador_execucao=identificador_execucao,
                 colecao=configuracao_colecao.colecao,
@@ -85,6 +101,7 @@ def executar_ingestao(
                 extrator=extrator,
                 controle=controle,
                 carregador=carregador,
+                gravador_landing=gravador_landing,
                 quarentena=quarentena,
                 configuracao=configuracao,
                 configuracao_colecao=configuracao_colecao,
@@ -102,6 +119,7 @@ def _executar_colecao(
     extrator: ExtratorMongo,
     controle: ControleIngestao,
     carregador: CarregadorBronze,
+    gravador_landing: GravadorLanding,
     quarentena: GravadorQuarentena,
     configuracao: ConfiguracaoPipeline,
     configuracao_colecao: Any,
@@ -115,6 +133,7 @@ def _executar_colecao(
     qtd_existente = 0
     qtd_quarentena = 0
     watermark_final = watermark_inicial
+    numero_lote = 0
     status = "SUCCESS"
     mensagem_erro: str | None = None
 
@@ -128,6 +147,20 @@ def _executar_colecao(
             watermark_inicial=watermark_inicial,
         ):
             qtd_observada += len(lote.documentos) + len(lote.invalidos)
+            if lote.documentos:
+                numero_lote += 1
+                caminho_landing = gravador_landing.gravar_lote(
+                    banco_dados=configuracao.projeto.banco_dados,
+                    colecao=configuracao_colecao.colecao,
+                    identificador_execucao=identificador_execucao,
+                    numero_lote=numero_lote,
+                    documentos=lote.documentos,
+                )
+                if caminho_landing:
+                    print(
+                        f"[LANDING] {len(lote.documentos)} documentos -> "
+                        f"{caminho_landing}"
+                    )
             resultado_carga = carregador.carregar_lote(
                 configuracao_colecao,
                 lote.documentos,

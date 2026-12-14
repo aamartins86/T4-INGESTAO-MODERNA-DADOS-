@@ -77,9 +77,16 @@ na inscrição; os notebooks preparam o ambiente de dados.
    solicita a URI apenas se o segredo ainda não existir; nas próximas execuções,
    o notebook detecta o segredo e não pede novamente.
 6. **Executar a ingestão:** abra
-   [`02_executar_ingestao.py`](notebooks/02_executar_ingestao.py), escolha
-   `comments` no parâmetro `colecao` e execute as células. Depois do primeiro
-   `SUCCESS`, selecione `todas` para processar as coleções restantes.
+   [`02_executar_ingestao.py`](notebooks/02_executar_ingestao.py), selecione
+   `todas` no parâmetro `colecao` e execute. O fluxo grava arquivos JSONL brutos
+   no Volume Landing e também cria/atualiza uma tabela Delta por coleção na
+   Bronze. Os arquivos ficam organizados por coleção e dia da ingestão em
+   `meucatalogo.landing.files/sample_mflix/<coleção>/AAAA/AAAA-MM/AAAA-MM-DD/`.
+   `movies` e `comments` são incrementais por watermark; as demais coleções têm
+   carga completa. Se já houver watermark de execuções anteriores mas ainda não
+   existir histórico daquela coleção no Volume, a primeira execução após esta
+   atualização faz o backfill para preencher a Landing. Para conferir os
+   arquivos, abra o Volume `files` no Catalog.
 
 > **Nunca coloque a URI no código ou no GitHub.**
 
@@ -94,11 +101,11 @@ clássico. A edição tem limites de uso e é voltada a projetos de estudo. Cons
 as [limitações oficiais](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
 
 O notebook 00 cria o catálogo `meucatalogo`, os schemas `bronze`, `quarantine` e
-`landing`, e o Volume `files`. Se a criação do catálogo falhar por permissão, a
-conta precisa receber o privilégio Unity Catalog para criar catálogos. O pipeline
-grava tabelas Delta em `meucatalogo.bronze`; o Volume fica disponível em
-`/Volumes/meucatalogo/landing/files` para arquivos, mas não recebe os documentos
-da ingestão atual.
+`landing`, e o Volume `files`. A execução do notebook 02 grava arquivos JSONL
+brutos por lote no Volume `meucatalogo.landing.files`, organizados em pastas
+diárias. As tabelas Delta ficam em `meucatalogo.bronze.<coleção>`. Se a criação
+do catálogo falhar por permissão, a conta precisa receber o privilégio Unity
+Catalog para criar catálogos.
 
 ### MongoDB e URI
 
@@ -118,8 +125,10 @@ conectividade autorizada pelo responsável pela origem.
 
 ### Como conferir o resultado
 
-- `SUCCESS`: carga concluída; confira `meucatalogo.bronze.comments` e o log
-  `meucatalogo.bronze.control_ingestion_log`.
+- `SUCCESS`: carga concluída; confira as tabelas de cada coleção em
+  `meucatalogo.bronze` e o log `meucatalogo.bronze.control_ingestion_log`.
+- Arquivos brutos: confira o Volume `meucatalogo.landing.files`, na pasta
+  `sample_mflix/<coleção>/<ano>/<ano-mês>/<ano-mês-dia>/`.
 - `PARTIAL` ou `FAILED`: leia `mensagem_erro` no log antes de tentar novamente.
 - Documentos inválidos: consulte `meucatalogo.quarantine.invalid_documents`.
 - Se `from ingestao import ...` falhar, clique em **Switch to associated Git

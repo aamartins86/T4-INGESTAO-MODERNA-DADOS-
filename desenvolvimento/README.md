@@ -107,9 +107,10 @@ conectividade autorizada pelo responsável pela origem.
   `meucatalogo.bronze.control_ingestion_log`.
 - `PARTIAL` ou `FAILED`: leia `mensagem_erro` no log antes de tentar novamente.
 - Documentos inválidos: consulte `meucatalogo.quarantine.invalid_documents`.
-- Se `from ingestao import ...` falhar, confirme que abriu o notebook dentro de
-  `desenvolvimento/notebooks` na Git folder e que `src/ingestao` e `config` estão
-  presentes dentro de `desenvolvimento`.
+- Se `from ingestao import ...` falhar, clique em **Switch to associated Git
+  folder** e abra o notebook dentro de `desenvolvimento/notebooks` na Git Folder.
+  O pacote `src/ingestao` e a pasta `config` precisam estar dentro de
+  `desenvolvimento`.
 
 Para evidências da entrega, salve capturas sem credenciais em `docs/evidencias/`.
 Se uma URI for exposta, avise o responsável pelo banco para revogar ou trocar a

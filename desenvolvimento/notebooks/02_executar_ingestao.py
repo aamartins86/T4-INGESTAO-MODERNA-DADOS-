@@ -30,14 +30,35 @@ except Exception:
         "Coleção",
     )
 
-caminho_notebook = Path(
+local_notebook = Path(
     dbutils.notebook.entry_point.getDbutils()
     .notebook()
     .getContext()
     .notebookPath()
     .get()
 )
-diretorio_projeto = caminho_notebook.parent.parent
+
+# O caminho retornado pelo contexto pode ser lógico (por exemplo, /Repos/...).
+# Os arquivos de uma Git Folder são acessados pelo caminho físico /Workspace/...
+candidatos_notebook = [
+    local_notebook,
+    Path("/Workspace") / str(local_notebook).lstrip("/"),
+]
+diretorio_projeto = None
+for candidato in candidatos_notebook:
+    raiz = candidato.parent.parent
+    if (raiz / "src" / "ingestao").is_dir() and (raiz / "config").is_dir():
+        diretorio_projeto = raiz
+        break
+
+if diretorio_projeto is None:
+    raise FileNotFoundError(
+        "Não encontrei src/ingestao e config ao lado deste notebook. "
+        "Abra 02_executar_ingestao.py pela Git Folder associada, dentro de "
+        "desenvolvimento/notebooks, e confirme que a pasta desenvolvimento "
+        "contém src e config."
+    )
+
 sys.path.insert(0, str(diretorio_projeto / "src"))
 
 from ingestao import carregar_configuracoes, executar_ingestao

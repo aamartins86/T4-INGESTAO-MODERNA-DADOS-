@@ -5,10 +5,10 @@
 # MAGIC Selecione uma coleção para validar o fluxo ou `todas` para executar a carga
 # MAGIC configurada. A URI é lida do Databricks Secret Scope.
 # MAGIC
-# MAGIC **Primeira execução neste notebook:** execute a célula de instalação e, em
-# MAGIC seguida, a célula de reinicialização. Quando o Python reiniciar, execute as
-# MAGIC células restantes a partir de `Preparar execução`. Nas próximas execuções,
-# MAGIC comece em `Preparar execução`; não execute novamente as duas células iniciais.
+# MAGIC **Execução manual:** a célula de dependências prepara o ambiente. A próxima
+# MAGIC célula reinicia o Python somente se os pacotes ainda não estiverem disponíveis.
+# MAGIC Se houver reinício, execute novamente a partir de `Preparar execução`.
+# MAGIC O Job de execução instala as dependências pelo ambiente Serverless do projeto.
 
 # COMMAND ----------
 
@@ -16,7 +16,14 @@
 
 # COMMAND ----------
 
-dbutils.library.restartPython()
+try:
+    import bson
+    import yaml
+    from databricks.sdk import WorkspaceClient  # noqa: F401
+except ModuleNotFoundError:
+    dbutils.library.restartPython()
+else:
+    print("Dependências disponíveis; não é necessário reiniciar o Python.")
 
 # COMMAND ----------
 

@@ -32,7 +32,16 @@ if CHAVE in chaves_existentes:
         "Nenhuma URI foi solicitada."
     )
 else:
-    uri_mongodb = getpass("Cole a URI do MongoDB fornecida pelo professor: ").strip()
+    try:
+        uri_mongodb = getpass(
+            "Cole a URI do MongoDB fornecida pelo professor: "
+        ).strip()
+    except (EOFError, OSError) as erro:
+        raise RuntimeError(
+            "Este notebook não pode solicitar uma URI durante a execução de um "
+            "Job. Execute 01_configurar_segredos.py manualmente uma vez e, "
+            "depois, execute o Job de implantação."
+        ) from erro
 
     if not uri_mongodb.startswith(("mongodb+srv://", "mongodb://")):
         raise ValueError(

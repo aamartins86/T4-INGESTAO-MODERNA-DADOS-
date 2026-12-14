@@ -33,7 +33,8 @@ Databricks, mesmo para quem ainda não conhece a plataforma.
 ## Como aplicar o projeto
 
 Do zero à primeira carga: siga esta sequência. A Free Edition cria o workspace
-na inscrição; os notebooks preparam o ambiente de dados.
+na inscrição. O projeto disponibiliza dois Jobs: **Implantação**, que prepara
+Unity Catalog e valida a configuração, e **Execução**, que carrega as coleções.
 
 1. **Criar o Databricks:** [abrir inscrição gratuita](https://login.databricks.com/signup).
    Depois de confirmar a conta, o workspace abre automaticamente.
@@ -45,48 +46,63 @@ na inscrição; os notebooks preparam o ambiente de dados.
    banco `sample_mflix`. Não execute `create-secret.py` no Databricks: ele grava
    uma credencial escrita diretamente no código. Copie a URI apenas para o
    campo protegido do passo 5, sem colocá-la em outro arquivo.
-3. **Adicionar o código:** no Databricks, abra **Workspace > Git folders > Add Git
-   folder**, informe
+3. **Adicionar o projeto ao Databricks:** abra **Workspace > Git folders > Add
+   Git folder**, informe
    `https://github.com/aamartins86/T4-INGESTAO-MODERNA-DADOS-.git`, escolha a
    branch `main` e abra a pasta `desenvolvimento`.
-4. **Preparar o catálogo e o Volume:** abra
-   [`00_preparar_ambiente.py`](notebooks/00_preparar_ambiente.py), escolha
-   **Serverless** e execute. Ele prepara `meucatalogo`, os schemas e
-   `meucatalogo.landing.files`.
-5. **Preparar dependências e guardar a conexão:** nos painéis **Environment**
-   dos notebooks 01 e 02, adicione `pymongo`, `PyYAML` e `databricks-sdk` e
-   clique em **Apply**. Como alternativa, execute esta célula em cada notebook:
+4. **Configurar o segredo uma vez:** abra
+   [`01_configurar_segredos.py`](notebooks/01_configurar_segredos.py) pela Git
+   Folder e execute manualmente. Se necessário, adicione `databricks-sdk` no
+   painel **Environment**. Cole a URI do professor somente no campo protegido;
+   nunca em parâmetros de Job, arquivos ou no GitHub. O notebook não solicita a
+   URI novamente se o segredo já existir.
+5. **Instalar a Databricks CLI no Windows:** em um terminal, execute:
 
-   ```python
-   %pip install pymongo PyYAML databricks-sdk
+   ```powershell
+   winget install Databricks.DatabricksCLI
    ```
 
-   Depois da instalação, execute em outra célula:
+   Feche e reabra o terminal. Consulte a
+   [instalação oficial da CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install)
+   se não tiver `winget`.
+6. **Autenticar a CLI:** copie o endereço do workspace da barra do navegador e
+   execute, substituindo o exemplo pelo seu endereço:
 
-   ```python
-   dbutils.library.restartPython()
+   ```powershell
+   databricks auth login --host "https://SEU-WORKSPACE.cloud.databricks.com" --profile t4-estudo
    ```
 
-   O módulo `bson` vem junto com `pymongo`; não instale um pacote `bson`
-   separado. A opção **Environment** é preferível porque o Databricks guarda em
-   cache as dependências aplicadas. Depois abra
-   [`01_configurar_segredos.py`](notebooks/01_configurar_segredos.py), execute e
-   cole a URI de conexão fornecida pelo professor no campo protegido. Não a
-   coloque no README, no notebook ou em outro arquivo enviado ao GitHub. O
-   projeto aceita URI começando com `mongodb://` ou `mongodb+srv://`. Esse passo
-   solicita a URI apenas se o segredo ainda não existir; nas próximas execuções,
-   o notebook detecta o segredo e não pede novamente.
-6. **Executar a ingestão:** abra
-   [`02_executar_ingestao.py`](notebooks/02_executar_ingestao.py), selecione
-   `todas` no parâmetro `colecao` e execute. O fluxo grava arquivos JSONL brutos
-   no Volume Landing e também cria/atualiza uma tabela Delta por coleção na
-   Bronze. Os arquivos ficam organizados por coleção e dia da ingestão em
-   `meucatalogo.landing.files/sample_mflix/<coleção>/AAAA/AAAA-MM/AAAA-MM-DD/`.
-   `movies` e `comments` são incrementais por watermark; as demais coleções têm
-   carga completa. Se já houver watermark de execuções anteriores mas ainda não
-   existir histórico daquela coleção no Volume, a primeira execução após esta
-   atualização faz o backfill para preencher a Landing. Para conferir os
-   arquivos, abra o Volume `files` no Catalog.
+7. **Validar e publicar os Jobs:** clone o repositório no computador, abra o
+   terminal e execute os comandos abaixo. Se já tiver um clone local, pule o
+   primeiro comando e entre na pasta `desenvolvimento` do clone. A CLI usa o
+   perfil `t4-estudo` criado no passo anterior:
+
+   ```powershell
+   git clone https://github.com/aamartins86/T4-INGESTAO-MODERNA-DADOS-.git
+   cd .\T4-INGESTAO-MODERNA-DADOS-\desenvolvimento
+   databricks bundle validate -t dev --profile t4-estudo
+   databricks bundle deploy -t dev --profile t4-estudo
+   ```
+
+   O Bundle publica os Jobs definidos em `jobs/`. Como o destino é de
+   desenvolvimento, o Databricks pode prefixar o nome exibido com `dev` e seu
+   usuário. Veja a
+   [referência oficial de Bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/).
+8. **Executar a implantação:** no Databricks, abra **Workflows > Jobs**, escolha
+   **Ingestão moderna - Implantação** e clique em **Run now**. Esse Job executa
+   `00_preparar_ambiente.py` e depois valida o segredo com o notebook 01. A URI
+   deve estar cadastrada pelo passo 4; Jobs não podem pedir a URI
+   interativamente.
+9. **Executar a carga:** em **Workflows > Jobs**, escolha
+   **Ingestão moderna - Execução** e clique em **Run now**. Ele executa o notebook
+   02 com `colecao=todas`, instalando as dependências no ambiente Serverless do
+   Job. A carga salva JSONL no Volume Landing e tabelas Delta na Bronze. O Job
+   fica sem agendamento automático; configure um horário somente se desejar
+   automatizar as cargas futuras.
+
+   Na execução manual do notebook 02, as dependências são instaladas pela célula
+   `%pip`. O módulo `bson` vem junto com `pymongo`; não instale outro pacote
+   `bson`.
 
 > **Nunca coloque a URI no código ou no GitHub.**
 
@@ -149,9 +165,12 @@ flowchart LR
     A[(MongoDB do professor<br/>sample_mflix)] -->|cursor paginado<br/>full ou incremental| B[Pipeline PySpark]
     S[Databricks Secret Scope] -. URI protegida .-> B
     C[Configuração<br/>JSON + YAML] --> B
+    B -->|JSONL bruto por período| V[(Volume Landing)]
     B -->|documento bruto + metadados| D[(Delta Bronze)]
     B --> E[(control_ingestion_log)]
     B --> F[(quarentena)]
+    J[Job de implantação] -->|00 ambiente + 01 validação| B
+    K[Job de execução] -->|02 todas as coleções| B
     E --> G[Reconciliação e<br/>observabilidade]
 ```
 

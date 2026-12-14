@@ -1,7 +1,6 @@
 # Credenciais e configurações locais
 .env
 .env.*
-!.env.example
 *.pem
 *.key
 

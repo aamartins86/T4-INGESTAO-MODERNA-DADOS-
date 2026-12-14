@@ -3,6 +3,9 @@
 Projeto acadêmico de ingestão do MongoDB `sample_mflix` para o Databricks,
 com arquivos brutos no Volume Landing e tabelas Delta na camada Bronze.
 
+Para criar o workspace, configurar os segredos, publicar os Jobs e executar a
+carga, siga o [passo a passo completo em `desenvolvimento/README.md`](desenvolvimento/README.md).
+
 ## Coleções, cargas e destinos
 
 | Coleção | Tabela Delta Bronze | Tipo de carga | Caminho no Volume Landing |
@@ -18,7 +21,3 @@ Os arquivos JSONL são gravados por lote e organizados por ano, mês e dia dentr
 do diretório de cada coleção. Na primeira execução, uma coleção incremental pode
 ser lida por completo caso ainda não exista histórico no Volume.
 
-## Execução
-
-O passo a passo para criar o workspace, configurar o segredo, publicar os Jobs
-e executar a carga está no [README completo do projeto](desenvolvimento/README.md).

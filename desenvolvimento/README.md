@@ -123,6 +123,29 @@ diárias. As tabelas Delta ficam em `meucatalogo.bronze.<coleção>`. Se a cria�
 do catálogo falhar por permissão, a conta precisa receber o privilégio Unity
 Catalog para criar catálogos.
 
+### Tabelas, tipo de carga e armazenamento
+
+Cada coleção é gravada em uma tabela Delta na Bronze e também em arquivos JSONL
+brutos no Volume Landing. O caminho dos arquivos inclui a coleção e o período da
+execução (`AAAA/AAAA-MM/AAAA-MM-DD`):
+
+| Coleção de origem | Tabela Delta Bronze | Tipo de carga | Diretório no Volume Landing |
+|---|---|---|---|
+| `movies` | `meucatalogo.bronze.movies` | Incremental por `lastupdated` | `/Volumes/meucatalogo/landing/files/sample_mflix/movies/` |
+| `comments` | `meucatalogo.bronze.comments` | Incremental por `date` | `/Volumes/meucatalogo/landing/files/sample_mflix/comments/` |
+| `users` | `meucatalogo.bronze.users` | Completa | `/Volumes/meucatalogo/landing/files/sample_mflix/users/` |
+| `theaters` | `meucatalogo.bronze.theaters` | Completa | `/Volumes/meucatalogo/landing/files/sample_mflix/theaters/` |
+| `sessions` | `meucatalogo.bronze.sessions` | Completa | `/Volumes/meucatalogo/landing/files/sample_mflix/sessions/` |
+| `embedded_movies` | `meucatalogo.bronze.embedded_movies` | Completa | `/Volumes/meucatalogo/landing/files/sample_mflix/embedded_movies/` |
+
+As cargas incrementais usam o watermark da última execução bem-sucedida. Se
+ainda não houver histórico da coleção no Volume Landing, a primeira execução
+faz a leitura completa para garantir que os arquivos brutos também sejam
+formados. Os arquivos são particionados por ano, mês e dia, e cada lote gera um
+arquivo JSONL. Além das seis tabelas de dados, o pipeline mantém
+`meucatalogo.bronze.control_ingestion_log` para controle das execuções e
+`meucatalogo.quarantine.invalid_documents` para documentos inválidos.
+
 ### MongoDB e URI
 
 A origem é o MongoDB já disponibilizado para a disciplina; o projeto não cria

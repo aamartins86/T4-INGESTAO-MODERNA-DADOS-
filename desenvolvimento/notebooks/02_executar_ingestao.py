@@ -4,6 +4,24 @@
 # MAGIC
 # MAGIC Selecione uma coleção para validar o fluxo ou `todas` para executar a carga
 # MAGIC configurada. A URI é lida do Databricks Secret Scope.
+# MAGIC
+# MAGIC **Primeira execução neste notebook:** execute a célula de instalação e, em
+# MAGIC seguida, a célula de reinicialização. Quando o Python reiniciar, execute as
+# MAGIC células restantes a partir de `Preparar execução`. Nas próximas execuções,
+# MAGIC comece em `Preparar execução`; não execute novamente as duas células iniciais.
+
+# COMMAND ----------
+
+# MAGIC %pip install pymongo PyYAML databricks-sdk
+
+# COMMAND ----------
+
+dbutils.library.restartPython()
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## Preparar execução
 
 # COMMAND ----------
 

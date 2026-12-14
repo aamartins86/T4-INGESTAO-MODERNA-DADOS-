@@ -53,8 +53,23 @@ na inscrição; os notebooks preparam o ambiente de dados.
    [`00_preparar_ambiente.py`](notebooks/00_preparar_ambiente.py), escolha
    **Serverless** e execute. Ele prepara `meucatalogo`, os schemas e
    `meucatalogo.landing.files`.
-5. **Guardar a conexão com segurança:** nos painéis **Environment** dos
-   notebooks 01 e 02, instale `pymongo`, `PyYAML` e `databricks-sdk`. Depois abra
+5. **Preparar dependências e guardar a conexão:** nos painéis **Environment**
+   dos notebooks 01 e 02, adicione `pymongo`, `PyYAML` e `databricks-sdk` e
+   clique em **Apply**. Como alternativa, execute esta célula em cada notebook:
+
+   ```python
+   %pip install pymongo PyYAML databricks-sdk
+   ```
+
+   Depois da instalação, execute em outra célula:
+
+   ```python
+   dbutils.library.restartPython()
+   ```
+
+   O módulo `bson` vem junto com `pymongo`; não instale um pacote `bson`
+   separado. A opção **Environment** é preferível porque o Databricks guarda em
+   cache as dependências aplicadas. Depois abra
    [`01_configurar_segredos.py`](notebooks/01_configurar_segredos.py), execute e
    cole a URI de conexão fornecida pelo professor no campo protegido. Não a
    coloque no README, no notebook ou em outro arquivo enviado ao GitHub. O
